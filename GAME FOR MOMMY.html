@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Heart Challenge ❤️</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Arial", sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#ffb6c1,#ffd1dc);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    overflow:hidden;
+}
+
+.container{
+    width:90%;
+    max-width:500px;
+}
+
+h1{
+    color:#fff;
+    margin-bottom:20px;
+    text-shadow:2px 2px 5px rgba(0,0,0,0.2);
+}
+
+.instructions{
+    background:rgba(255,255,255,0.85);
+    padding:20px;
+    border-radius:20px;
+}
+
+.instructions p{
+    margin:10px 0;
+    font-size:18px;
+}
+
+button{
+    margin-top:20px;
+    padding:15px 30px;
+    border:none;
+    border-radius:50px;
+    background:#ff4d6d;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.game{
+    display:none;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-around;
+    color:white;
+    font-size:26px;
+    font-weight:bold;
+    margin-bottom:30px;
+}
+
+.heart{
+    font-size:120px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .15s;
+}
+
+.heart:active{
+    transform:scale(1.2);
+}
+
+.score-popup{
+    position:absolute;
+    color:white;
+    font-weight:bold;
+    font-size:28px;
+    animation:floatUp 0.8s forwards;
+    pointer-events:none;
+}
+
+@keyframes floatUp{
+    from{
+        opacity:1;
+        transform:translateY(0);
+    }
+    to{
+        opacity:0;
+        transform:translateY(-60px);
+    }
+}
+
+.result{
+    display:none;
+    color:white;
+}
+
+.result h2{
+    font-size:40px;
+    margin-bottom:15px;
+}
+
+.final-score{
+    font-size:30px;
+    margin-bottom:30px;
+}
+
+.love-message{
+    font-size:70px;
+    font-weight:bold;
+    color:white;
+    text-shadow:
+        0 0 10px #ff4d6d,
+        0 0 20px #ff4d6d,
+        0 0 40px #ff4d6d;
+    animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="vento.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+
+    <!-- Instructions -->
+    <div id="instructions" class="instructions">
+        <h1>❤️ Love Heart Challenge ❤️</h1>
+
+        <p><strong>Instructions:</strong></p>
+        <p>Tap the heart as many times as you can.</p>
+        <p>Each tap gives you <strong>+10 points</strong>.</p>
+        <p>You have <strong>30 seconds</strong>.</p>
+        <p>Try to get the highest score possible!</p>
+
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Game -->
+    <div id="game" class="game">
+        <div class="stats">
+            <div>⏱️ <span id="timer">30</span>s</div>
+            <div>⭐ <span id="score">0</span></div>
+        </div>
+
+        <div id="heart" class="heart">❤️</div>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="result">
+        <h2>Game Over!</h2>
+        <div class="final-score">
+            Final Score: <span id="finalScore">0</span>
+        </div>
+
+        <div class="love-message">
+            I LOVE YOU ❤️
+        </div>
+    </div>
+
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 30;
+let gameRunning = false;
+let timerInterval;
+
+const timerEl = document.getElementById("timer");
+const scoreEl = document.getElementById("score");
+const heartEl = document.getElementById("heart");
+
+function startGame(){
+
+    document.getElementById("instructions").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    gameRunning = true;
+
+    const music = document.getElementById("bgMusic");
+    music.play().catch(()=>{});
+
+    timerInterval = setInterval(() => {
+
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+
+        if(timeLeft <= 0){
+            endGame();
+        }
+
+    },1000);
+}
+
+heartEl.addEventListener("click", (e)=>{
+
+    if(!gameRunning) return;
+
+    score += 10;
+    scoreEl.textContent = score;
+
+    const popup = document.createElement("div");
+    popup.className = "score-popup";
+    popup.textContent = "+10";
+
+    popup.style.left = e.pageX + "px";
+    popup.style.top = e.pageY + "px";
+
+    document.body.appendChild(popup);
+
+    setTimeout(()=>{
+        popup.remove();
+    },800);
+
+});
+
+function endGame(){
+
+    clearInterval(timerInterval);
+    gameRunning = false;
+
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("finalScore").textContent = score;
+}
+</script>
+
+</body>
+</html>
